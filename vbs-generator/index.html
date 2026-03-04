@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RSI Scripts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    :root {
+      /* Theme Inspired by Rimini Street (Black, White, Yellow) */
+      --bg: #f8f9fa;
+      /* Light grey background for the app */
+      --sidebar-bg: #111111;
+      /* Black sidebar */
+      --card-bg: #ffffff;
+      /* White cards */
+      --surface: #ffffff;
+      --accent: #ffd100;
+      /* Rimini Yellow */
+      --accent2: #e5bc00;
+      /* Slightly darker yellow for hover/focus */
+      --accent-glow: rgba(255, 209, 0, 0.2);
+      --text: #333333;
+      /* Dark grey text */
+      --text-muted: #666666;
+      --sidebar-text: #e0e0e0;
+      --sidebar-text-muted: #999999;
+      --border: #cccccc;
+      /* Slightly darker border for contrast */
+      --sidebar-border: #222222;
+      --input-bg: #f5f5f5;
+      /* Light grey for inputs standing out from white bg */
+      --green: #2e8b57;
+      --preview-bg: #1e1e1e;
+      /* Dark theme for code preview */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38386a;
+    }
+
+    /* HEADER */
+    header {
+      background: #000000;
+      color: #ffffff;
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 3px solid var(--accent);
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-logo {
+      background: var(--accent);
+      color: #000000;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+
+    header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: #aaaaaa;
+    }
+
+    .header-spacer {
+      flex: 1;
+    }
+
+    .lang-toggle {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: #1a1a1a;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid #333;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 3px;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .lang-btn:hover:not(.active) {
+      color: #fff;
+    }
+
+    .header-tag {
+      font-size: 11px;
+      color: #000000;
+      background: var(--accent);
+      border: none;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+      font-weight: 600;
+    }
+
+    /* LAYOUT */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 200px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px 0;
+      flex-shrink: 0;
+      color: var(--sidebar-text);
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--sidebar-text-muted);
+      padding: 12px 16px 6px;
+    }
+
+    .sidebar-type {
+      padding: 10px 12px 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.18s;
+      margin: 2px 8px;
+      border-radius: 4px;
+      border-left: 3px solid transparent;
+      color: var(--sidebar-text);
+    }
+
+    .sidebar-type:hover {
+      background: #1a1a1a;
+    }
+
+    .sidebar-type.active {
+      background: #222222;
+      border-left-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sidebar-op {
+      padding: 8px 12px 8px 38px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--sidebar-text-muted);
+      transition: all 0.15s;
+      margin: 1px 8px;
+      border-radius: 4px;
+    }
+
+    .sidebar-op:hover {
+      color: #ffffff;
+      background: #1a1a1a;
+    }
+
+    .sidebar-op.active {
+      color: var(--accent);
+      font-weight: 600;
+      background: #222222;
+    }
+
+    .sidebar-sep {
+      height: 1px;
+      background: var(--sidebar-border);
+      margin: 8px 14px;
+    }
+
+    /* CONTENT */
+    .content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* FORM PANEL */
+    .form-panel {
+      width: 480px;
+      padding: 22px 26px;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #000000;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .panel-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      flex-shrink: 0;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .field-group input[type=text],
+    .field-group textarea,
+    .field-group select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-group input[type=text]:focus,
+    .field-group textarea:focus,
+    .field-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .field-group select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23333333' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .field-group textarea {
+      resize: vertical;
+      min-height: 130px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .field-req {
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* TABLE FIELDS */
+    .tbl-fields-wrap {
+      margin-bottom: 14px;
+    }
+
+    .tbl-fields-wrap>label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .tbl-fields {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tbl-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr 44px 54px 32px;
+      background: var(--card-bg);
+      padding: 7px 10px;
+      gap: 4px;
+    }
+
+    .tbl-head span {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .tbl-head .col-c {
+      text-align: center;
+    }
+
+    .tbl-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 44px 54px 32px;
+      padding: 5px 10px;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .tbl-row input[type=text] {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 7px;
+      border-radius: 5px;
+      font-size: 12px;
+      width: 100%;
+      font-family: 'Consolas', monospace;
+    }
+
+    .tbl-row input[type=text]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .tbl-row input[type=text]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .tbl-row .col-c {
+      text-align: center;
+    }
+
+    .tbl-row input[type=checkbox] {
+      accent-color: #000000;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .tbl-row input[type=checkbox]:disabled {
+      cursor: not-allowed;
+    }
+
+    .btn-rm {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+      transition: color 0.15s;
+    }
+
+    .btn-rm:hover {
+      color: #d32f2f;
+    }
+
+    .btn-add-field {
+      width: 100%;
+      margin-top: 7px;
+      background: #f5f5f5;
+      border: 1px dashed #cccccc;
+      color: #333333;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-add-field:hover {
+      background: #eeeeee;
+      border-color: #999999;
+    }
+
+    /* ACTIONS */
+    .form-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.1px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000000;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent2);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #cccccc;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #000000;
+      background: #f9f9f9;
+    }
+
+    /* PREVIEW PANEL */
+    .preview-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 20px;
+      min-width: 260px;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .preview-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 6px 13px;
+      font-size: 12px;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: var(--preview-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    pre.preview-code {
+      padding: 18px 20px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #e0e0e0;
+      white-space: pre;
+      tab-size: 3;
+    }
+
+    /* SYNTAX HIGHLIGHT */
+    .kw {
+      color: #ffd100;
+      font-weight: bold;
+    }
+
+    /* Keywords in yellow */
+    .str {
+      color: #a5d6a7;
+    }
+
+    /* Strings in light green */
+    .cmt {
+      color: #888888;
+      font-style: italic;
+    }
+
+    /* Comments in grey */
+    .obj {
+      color: #90caf9;
+    }
+
+    /* Objects in light blue */
+    .num {
+      color: #ffab91;
+    }
+
+    /* Numbers in light orange */
+
+    /* EMPTY STATE */
+    .empty-state {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 60px 20px;
+      font-size: 14px;
+      line-height: 2.2;
+      font-weight: 500;
+    }
+
+    .empty-state .big {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 14px;
+      opacity: 0.5;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: #111111;
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 1000;
+      animation: slideUp 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-left: 4px solid var(--accent);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <header>
+      <span class="header-logo">RSI</span>
+      <h1>RSI Scripts</h1>
+      <span class="header-sub">— {{ t.automation_tool }}</span>
+      <span class="header-spacer"></span>
+      <div class="lang-toggle">
+        <button class="lang-btn" :class="{active: lang === 'pt'}" @click="setLang('pt')">PT</button>
+        <button class="lang-btn" :class="{active: lang === 'en'}" @click="setLang('en')">EN</button>
+      </div>
+      <span class="header-tag">{{ t.tag }}</span>
+    </header>
+
+    <div class="main">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-label">{{ t.object_type }}</div>
+        <template v-for="type in config" :key="type.id">
+          <div class="sidebar-type" :class="{ active: selectedType === type.id }" @click="selectType(type)">
+            <span>{{ type.icon }}</span>
+            <span>{{ type.label[lang] || type.label.pt }}</span>
+          </div>
+          <div v-if="selectedType === type.id">
+            <div v-for="op in type.operations" :key="op.id" class="sidebar-op" :class="{ active: selectedOp === op.id }"
+              @click="selectOp(op)">
+              {{ op.label[lang] || op.label.pt }}
+            </div>
+          </div>
+        </template>
+      </aside>
+
+      <!-- CONTENT -->
+      <div class="content">
+
+        <!-- FORM PANEL -->
+        <div class="form-panel">
+          <div v-if="currentOp">
+            <div class="panel-title">{{ currentType.label[lang] || currentType.label.pt }} &mdash; {{
+              currentOp.label[lang] || currentOp.label.pt }}</div>
+
+            <template v-for="field in currentOp.fields" :key="field.id">
+
+              <!-- Special: dynamic table fields -->
+              <div v-if="field.type === 'fields'" class="tbl-fields-wrap">
+                <label>{{ field.label[lang] || field.label.pt }} <span class="field-req">*</span></label>
+                <div class="tbl-fields">
+                  <div class="tbl-head">
+                    <span>{{ t.tbl_field }}</span>
+                    <span>{{ t.tbl_element }}</span>
+                    <span class="col-c">{{ t.tbl_key }}</span>
+                    <span class="col-c">NN</span>
+                    <span></span>
+                  </div>
+                  <div v-for="(f, i) in tableFields" :key="i" class="tbl-row">
+                    <input type="text" v-model="f.name" :disabled="i === 0" placeholder="CAMPO">
+                    <input type="text" v-model="f.rollname" :disabled="i === 0" placeholder="ELEM">
+                    <div class="col-c"><input type="checkbox" v-model="f.key" :disabled="i === 0"></div>
+                    <div class="col-c"><input type="checkbox" v-model="f.notnull" :disabled="i === 0"></div>
+                    <div class="col-c">
+                      <button v-if="i > 0" class="btn-rm" @click="removeField(i)" title="Remover">×</button>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn-add-field" @click="addField">+ {{ t.add_field }}</button>
+              </div>
+
+              <!-- Textarea -->
+              <div v-else-if="field.type === 'textarea'" class="field-group">
+                <label>{{ field.label[lang] || field.label.pt }}<span v-if="field.required"
+                    class="field-req">*</span></label>
+                <textarea v-model="form[field.id]" :placeholder="field.placeholder || ''"></textarea>
+                <div v-if="field.hint" class="field-hint">{{ field.hint }}</div>
+              </div>
+
+              <!-- Select -->
+              <div v-else-if="field.type === 'select'" class="field-group">
+                <label>{{ field.label[lang] || field.label.pt }}<span v-if="field.required"
+                    class="field-req">*</span></label>
+                <select v-model="form[field.id]">
+                  <option v-for="opt in field.options" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                </select>
+              </div>
+
+              <!-- Text input -->
+              <div v-else class="field-group">
+                <label>{{ field.label[lang] || field.label.pt }}<span v-if="field.required"
+                    class="field-req">*</span></label>
+                <input type="text" v-model="form[field.id]" :placeholder="field.placeholder || field.default || ''">
+              </div>
+
+            </template>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" @click="download" :disabled="!generatedVbs">
+                &#8659; {{ t.download }}
+              </button>
+              <button class="btn btn-secondary" @click="copy" :disabled="!generatedVbs">
+                &#128203; {{ t.copy }}
+              </button>
+            </div>
+          </div>
+          <div v-else class="empty-state">
+            <span class="big">&#8592;</span>
+            <span v-html="t.select_empty"></span>
+          </div>
+        </div>
+
+        <!-- PREVIEW PANEL -->
+        <div class="preview-panel">
+          <div class="preview-header">
+            <div class="panel-title" style="margin-bottom:0">{{ t.preview_title }}</div>
+            <div class="preview-actions">
+              <button class="btn btn-secondary btn-sm" @click="copy" :disabled="!generatedVbs">&#128203; {{ t.copy
+                }}</button>
+              <button class="btn btn-primary btn-sm" @click="download" :disabled="!generatedVbs">&#8659; {{ t.download
+                }}</button>
+            </div>
+          </div>
+          <div class="preview-scroll">
+            <pre class="preview-code" v-if="generatedVbs" v-html="highlighted"></pre>
+            <div class="empty-state" v-else style="display:flex;align-items:center;justify-content:center;height:100%;">
+              <div>
+                <span class="big">&#128196;</span>
+                <span v-html="t.fill_empty"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div v-if="toast" class="toast">&#10003; {{ toast }}</div>
+  </div>
+
+  <script src="modelos/_shared.js"></script>
+  <script src="modelos/elemento_dados.js"></script>
+  <script src="modelos/dominio.js"></script>
+  <script src="modelos/grupo_funcoes.js"></script>
+  <script src="modelos/tabela.js"></script>
+  <script src="modelos/programa_abap.js"></script>
+  <script src="modelos/modulo_funcao.js"></script>
+
+  <script>
+    const { createApp, ref, reactive, computed, watch } = Vue;
+
+    // ─── TEMPLATES ─────────────────────────────────────────────────────────────
+    // Os templates são carregados de modelos/*.js via window.MODELOS
+    const T = window.MODELOS;
+
+
+    // ─── CONFIG WITH I18N LABELS ───────────────────────────────────────────────
+    const config = [
+      {
+        id: 'elemento_dados', icon: '📋', label: { pt: 'Elemento de Dados', en: 'Data Element' },
+        operations: [
+          {
+            id: 'criar', label: { pt: 'Criar + Traduzir', en: 'Create + Translate' },
+            fields: [
+              { id: 'name', label: { pt: 'Nome', en: 'Name' }, type: 'text', required: true, placeholder: '' },
+              { id: 'description', label: { pt: 'Descrição (PT)', en: 'Description (PT)' }, type: 'text', required: true, placeholder: '' },
+              { id: 'domain', label: { pt: 'Domínio', en: 'Domain' }, type: 'text', required: true, placeholder: '' },
+              { id: 'scrtext_s', label: { pt: 'Texto Curto PT', en: 'Short Text PT' }, type: 'text', required: false, placeholder: 'Max 10 chars' },
+              { id: 'scrtext_m', label: { pt: 'Texto Médio PT', en: 'Medium Text PT' }, type: 'text', required: false, placeholder: 'Max 20 chars' },
+              { id: 'scrtext_l', label: { pt: 'Texto Longo PT', en: 'Long Text PT' }, type: 'text', required: false, placeholder: 'Max 40 chars' },
+              { id: 'reptext', label: { pt: 'Cabeçalho PT', en: 'Heading PT' }, type: 'text', required: false, placeholder: 'Max 55 chars' },
+              { id: 'master_lang', label: { pt: 'Idioma Origem', en: 'Source Lang' }, type: 'text', required: true, placeholder: 'PT', default: 'PT' },
+              { id: 'target_lang', label: { pt: 'Idioma Destino', en: 'Target Lang' }, type: 'text', required: true, placeholder: 'EN', default: 'EN' },
+              { id: 'trans_scrtext_s', label: { pt: 'Texto Curto EN', en: 'Short Text EN' }, type: 'text', required: false, placeholder: 'Max 10 chars' },
+              { id: 'trans_scrtext_m', label: { pt: 'Texto Médio EN', en: 'Medium Text EN' }, type: 'text', required: false, placeholder: 'Max 20 chars' },
+              { id: 'trans_scrtext_l', label: { pt: 'Texto Longo EN', en: 'Long Text EN' }, type: 'text', required: false, placeholder: 'Max 40 chars' },
+              { id: 'trans_reptext', label: { pt: 'Cabeçalho EN', en: 'Heading EN' }, type: 'text', required: false, placeholder: 'Max 55 chars' },
+            ]
+          },
+          {
+            id: 'alterar', label: { pt: 'Alterar Domínio', en: 'Change Domain' },
+            fields: [
+              { id: 'name', label: { pt: 'Nome', en: 'Name' }, type: 'text', required: true, placeholder: '' },
+              { id: 'domain', label: { pt: 'Novo Domínio', en: 'New Domain' }, type: 'text', required: true, placeholder: '' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'dominio', icon: '🔤', label: { pt: 'Domínio', en: 'Domain' },
+        operations: [
+          {
+            id: 'alterar', label: { pt: 'Alterar Tipo de Dado', en: 'Change Data Type' },
+            fields: [
+              { id: 'name', label: { pt: 'Nome', en: 'Name' }, type: 'text', required: true, placeholder: '' },
+              { id: 'datatype', label: { pt: 'Tipo de Dado', en: 'Data Type' }, type: 'text', required: true, placeholder: '' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'grupo_funcoes', icon: '📦', label: { pt: 'Grupo de Funções', en: 'Function Group' },
+        operations: [
+          {
+            id: 'criar', label: { pt: 'Criar', en: 'Create' },
+            fields: [
+              { id: 'name', label: { pt: 'Nome', en: 'Name' }, type: 'text', required: true, placeholder: '' },
+              { id: 'description', label: { pt: 'Descrição', en: 'Description' }, type: 'text', required: true, placeholder: '' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tabela', icon: '📊', label: { pt: 'Tabela', en: 'Database Table' },
+        operations: [
+          {
+            id: 'criar', label: { pt: 'Criar', en: 'Create' },
+            fields: [
+              { id: 'name', label: { pt: 'Nome', en: 'Name' }, type: 'text', required: true, placeholder: '' },
+              { id: 'description', label: { pt: 'Descrição', en: 'Description' }, type: 'text', required: true, placeholder: '' },
+              { id: 'delivery_class', label: { pt: 'Classe de Entrega', en: 'Delivery Class' }, type: 'text', required: false, placeholder: 'A', default: 'A' },
+              { id: 'vim_func_group', label: { pt: 'Grupo de Funções (VIM)', en: 'Function Group (VIM)' }, type: 'text', required: false, placeholder: '' },
+              { id: 'fields', label: { pt: 'Campos da Tabela', en: 'Table Fields' }, type: 'fields', required: true },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'programa_abap', icon: '📝', label: { pt: 'Programa ABAP', en: 'ABAP Program' },
+        operations: [
+          {
+            id: 'criar', label: { pt: 'Criar', en: 'Create' },
+            fields: [
+              { id: 'name', label: { pt: 'Nome do Programa', en: 'Program Name' }, type: 'text', required: true, placeholder: '' },
+              { id: 'title', label: { pt: 'Título', en: 'Title' }, type: 'text', required: true, placeholder: '' },
+              {
+                id: 'prog_type', label: { pt: 'Tipo de Programa', en: 'Program Type' }, type: 'select', required: true, default: '1',
+                options: [
+                  { value: '1', label: '1 - Executable Program' },
+                  { value: 'I', label: 'I - Include' },
+                  { value: 'M', label: 'M - Module Pool' },
+                  { value: 'S', label: 'S - Subroutine Pool' },
+                  { value: 'K', label: 'K - Class Pool' },
+                ]
+              },
+              { id: 'source_code', label: { pt: 'Código Fonte ABAP', en: 'ABAP Source Code' }, type: 'textarea', required: false, placeholder: '' },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'modulo_funcao', icon: '⚙️', label: { pt: 'Módulo de Função', en: 'Function Module' },
+        operations: [
+          {
+            id: 'alterar_codigo', label: { pt: 'Alterar Código', en: 'Change Source Code' },
+            fields: [
+              { id: 'name', label: { pt: 'Nome', en: 'Name' }, type: 'text', required: true, placeholder: '' },
+              { id: 'source_code', label: { pt: 'Código Fonte ABAP', en: 'ABAP Source Code' }, type: 'textarea', required: true, placeholder: '' },
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ─── SYNTAX HIGHLIGHT ──────────────────────────────────────────────────────
+    function highlight(code) {
+      return code
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/^(If|Then|End If|Else|ElseIf|For|Next|Do|Loop|While|Wend|Sub|End Sub|Function|End Function|On Error|Resume|GoTo|Dim|Set|Let|With|End With|Select|Case|End Select|Not|And|Or|True|False|Nothing)\b/gm,
+          '<span class="kw">$1</span>')
+        .replace(/\b(If|Then|End If|Else|ElseIf|For|Next|Do|Loop|While|Wend|Sub|End Sub|Function|End Function|On Error|Resume|GoTo|Dim|Set|Let|With|End With|Select|Case|End Select|Not|And|Or|True|False|Nothing)\b/g,
+          '<span class="kw">$1</span>')
+        .replace(/"([^"]*)"/g, '<span class="str">"$1"</span>')
+        .replace(/^(&#x27;[^\n]*)/gm, '<span class="cmt">$1</span>')
+        .replace(/(&#x27;[^\n]*)/g, '<span class="cmt">$1</span>')
+        .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+    }
+
+    // ─── DICTIONARY ────────────────────────────────────────────────────────────
+    const dict = {
+      pt: {
+        automation_tool: 'Ferramenta de Automação',
+        tag: 'Automações VBScript',
+        object_type: 'Tipo de Objeto',
+        tbl_field: 'Campo',
+        tbl_element: 'Elem. Dados',
+        tbl_key: 'Chave',
+        add_field: 'Adicionar Campo',
+        download: 'Baixar .vbs',
+        copy: 'Copiar',
+        preview_title: 'Preview do Script',
+        select_empty: 'Selecione um tipo de objeto<br>e uma operação',
+        fill_empty: 'Preencha os campos ao lado<br>para visualizar o script',
+        toast_copy: 'Copiado para o clipboard!',
+        toast_down: 'Arquivo baixado!',
+        toast_err: 'Erro ao copiar'
+      },
+      en: {
+        automation_tool: 'Automation Tool',
+        tag: 'VBScript Automations',
+        object_type: 'Object Type',
+        tbl_field: 'Field Name',
+        tbl_element: 'Data Element',
+        tbl_key: 'Key',
+        add_field: 'Add Field',
+        download: 'Download .vbs',
+        copy: 'Copy',
+        preview_title: 'Script Preview',
+        select_empty: 'Select an object type<br>and operation',
+        fill_empty: 'Fill the fields on the left<br>to preview the script',
+        toast_copy: 'Copied to clipboard!',
+        toast_down: 'File downloaded!',
+        toast_err: 'Error copying'
+      }
+    };
+
+    // ─── VUE APP ────────────────────────────────────────────────────────────────
+    createApp({
+      setup() {
+        const lang = ref('pt');
+        const selectedType = ref(null);
+        const selectedOp = ref(null);
+        const form = reactive({});
+        const tableFields = ref([{ name: 'MANDT', rollname: 'MANDT', key: true, notnull: true }]);
+        const toast = ref('');
+
+        const t = computed(() => dict[lang.value]);
+
+        const currentType = computed(() => config.find(x => x.id === selectedType.value));
+        const currentOp = computed(() => currentType.value?.operations.find(o => o.id === selectedOp.value));
+
+        const generatedVbs = computed(() => {
+          if (!currentType.value || !currentOp.value) return '';
+          const key = `${selectedType.value}|${selectedOp.value}`;
+          const fn = T[key];
+          if (!fn) return '';
+          try {
+            if (selectedType.value === 'tabela' && selectedOp.value === 'criar') {
+              return fn(form, tableFields.value);
+            }
+            return fn(form);
+          } catch (e) { return ''; }
+        });
+
+        const highlighted = computed(() => highlight(generatedVbs.value));
+
+        function setLang(newLang) {
+          lang.value = newLang;
+        }
+
+        function selectType(type) {
+          selectedType.value = type.id;
+          if (type.operations.length === 1) {
+            selectOp(type.operations[0]);
+          } else {
+            selectedOp.value = null;
+            resetForm();
+          }
+        }
+
+        function selectOp(op) {
+          selectedOp.value = op.id;
+          resetForm(op);
+        }
+
+        function resetForm(op) {
+          Object.keys(form).forEach(k => delete form[k]);
+          tableFields.value = [{ name: 'MANDT', rollname: 'MANDT', key: true, notnull: true }];
+          if (op) {
+            op.fields.forEach(f => {
+              if (f.type !== 'fields') {
+                form[f.id] = f.default || '';
+              }
+            });
+          }
+        }
+
+        function addField() {
+          tableFields.value.push({ name: '', rollname: '', key: false, notnull: false });
+        }
+
+        function removeField(i) {
+          tableFields.value.splice(i, 1);
+        }
+
+        function suggestFilename() {
+          const type = selectedType.value || 'script';
+          const op = selectedOp.value || 'op';
+          const name = (form.name || 'sem_nome').replace(/[^a-zA-Z0-9_]/g, '_');
+          return `${op}_${type}_${name}.vbs`;
+        }
+
+        function download() {
+          if (!generatedVbs.value) return;
+          const content = generatedVbs.value.replace(/\r?\n/g, '\r\n');
+          const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = suggestFilename();
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(t.value.toast_down);
+        }
+
+        async function copy() {
+          if (!generatedVbs.value) return;
+          try {
+            await navigator.clipboard.writeText(generatedVbs.value);
+            showToast(t.value.toast_copy);
+          } catch (e) {
+            showToast(t.value.toast_err);
+          }
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+          toast.value = msg;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => { toast.value = ''; }, 2200);
+        }
+
+        return {
+          lang, t, setLang,
+          config, selectedType, selectedOp, form, tableFields,
+          currentType, currentOp, generatedVbs, highlighted, toast,
+          selectType, selectOp, addField, removeField, download, copy
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+
+</html>
