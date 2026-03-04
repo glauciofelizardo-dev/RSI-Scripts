@@ -52,16 +52,16 @@ On Error Resume Next
 
 ' Tenta o primeiro layout
 Err.Clear
-session.findById("wnd[0]/usr/tabsTABS/tabpGNRL/ssubTABS_SUBSC:SAPMSEDS1:0050/ctxtDD09V-TABART").text = "APPL0"
-session.findById("wnd[0]/usr/tabsTABS/tabpGNRL/ssubTABS_SUBSC:SAPMSEDS1:0050/ctxtDD09V-TABKAT").text = "1"
+session.findById("wnd[0]/usr/tabsTABS/tabpGNRL/ssubTABS_SUBSC:SAPMSEDS1:0050/ctxtDD09V-TABART").text = "${esc(f.tabart || 'APPL0')}"
+session.findById("wnd[0]/usr/tabsTABS/tabpGNRL/ssubTABS_SUBSC:SAPMSEDS1:0050/ctxtDD09V-TABKAT").text = "${esc(f.tabkat || '0')}"
 session.findById("wnd[0]/usr/tabsTABS/tabpGNRL/ssubTABS_SUBSC:SAPMSEDS1:0050/ctxtDD09V-TABKAT").setFocus
 session.findById("wnd[0]/usr/tabsTABS/tabpGNRL/ssubTABS_SUBSC:SAPMSEDS1:0050/ctxtDD09V-TABKAT").caretPosition = 1
 
 ' Se der erro, executa o segundo layout
 If Err.Number <> 0 Then
     Err.Clear
-    session.findById("wnd[0]/usr/ctxtDD09V-TABART").text = "APPL0"
-    session.findById("wnd[0]/usr/ctxtDD09V-TABKAT").text = "0"
+    session.findById("wnd[0]/usr/ctxtDD09V-TABART").text = "${esc(f.tabart || 'APPL0')}"
+    session.findById("wnd[0]/usr/ctxtDD09V-TABKAT").text = "${esc(f.tabkat || '0')}"
     session.findById("wnd[0]/usr/ctxtDD09V-TABKAT").setFocus
     session.findById("wnd[0]/usr/ctxtDD09V-TABKAT").caretPosition = 1
 End If
@@ -86,7 +86,7 @@ session.findById("wnd[0]/tbar[1]/btn[27]").press
 session.findById("wnd[0]/mbar/menu[3]/menu[10]").select
 session.findById("wnd[0]/usr/radVIMDYNFLDS-MTYPE1").select
 session.findById("wnd[0]/usr/radVIMDYNFLDS-CORR_CON_S").select
-session.findById("wnd[0]/usr/ctxtTDDAT-CCLASS").text = "&NC&"
+session.findById("wnd[0]/usr/ctxtTDDAT-CCLASS").text = "${esc(f.vim_cclass || '&NC&')}"
 session.findById("wnd[0]/usr/ctxtTVDIR-AREA").text = "${esc(f.vim_func_group)}"
 session.findById("wnd[0]/usr/radVIMDYNFLDS-CORR_CON_S").setFocus
 session.findById("wnd[0]/tbar[1]/btn[19]").press
